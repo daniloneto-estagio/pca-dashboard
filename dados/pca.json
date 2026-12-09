@@ -1,11 +1,11 @@
 {
- "geradoEm": "2026-12-02T12:14:33.690Z",
+ "geradoEm": "2026-12-09T11:32:41.762Z",
  "datasets": {
   "2026": {
    "year": "2026",
-   "fileName": "Plano-de-Contratacoes-Anual-PCA-2026-0911.pdf",
-   "importedAt": "2026-12-02T12:14:33.214Z",
-   "verifyUrl": "https://patobranco.1doc.com.br/verificacao/608E-F538-F063-166A",
+   "fileName": "Plano-de-Contratacoes-Anual-PCA-2026-0112.pdf",
+   "importedAt": "2026-12-09T11:30:16.978Z",
+   "verifyUrl": "https://patobranco.1doc.com.br/verificacao/5C18-7258-DA4C-4049",
    "pages": 27,
    "items": [
     {
@@ -1302,7 +1302,7 @@
     },
     {
      "item": 57,
-     "page": 3,
+     "page": 4,
      "modalidade": "Contrato",
      "categoria": "Serviço",
      "tipo": "Serviço",
@@ -1721,7 +1721,7 @@
      "modalidade": "Contrato",
      "categoria": "Serviço",
      "tipo": "Serviço",
-     "objeto": "Contratação de empresa para implantação de sistema de voucher para substituição do fornecimento de cestas básicas físicas, em atendimento a lei dos benefÍcios eventuais",
+     "objeto": "Contratação de empresa para implantação de sistema de voucher para substituição do fornecimento de cestas básicas físicas, em atendimento a lei dos benefícios eventuais",
      "justificativa": "Em atendimento a Lei de Benefícios Eventuais",
      "unidade": "Serviço",
      "requisitante": "Sec. de Assistência Social",
@@ -3729,15 +3729,15 @@
      "secretarias": [
       "Secretaria de Educação e Cultura"
      ],
-     "valor": 35000,
+     "valor": 17952,
      "valorIrregular": null,
      "receita": false,
-     "valorTexto": "R$ 35.000,00",
-     "dataTexto": "Agosto 2026.",
-     "mes": 8,
+     "valorTexto": "R$ 17.952,00",
+     "dataTexto": "Dezembro 2026.",
+     "mes": 12,
      "anoDesejado": 2026,
      "conformeDemanda": false,
-     "renovacao": "Sim"
+     "renovacao": "Não"
     },
     {
      "item": 163,
@@ -6275,7 +6275,7 @@
      "modalidade": "Contrato",
      "categoria": "Material",
      "tipo": "Material",
-     "objeto": "Aquisição de Veículos (Van passageiro, ambulância e de pequeno porte).",
+     "objeto": "Aquisição de Veículos (Van passageiro, ambulância, Minivan 07 lugares, SUV e de pequeno porte).",
      "justificativa": "Garantir transporte eficiente de pacientes e servidores, fundamental para o deslocamento em atendimentos e tratamentos fora do município.",
      "unidade": "Unidade",
      "requisitante": "Sec. de Saúde",
@@ -9112,10 +9112,10 @@
      "secretarias": [
       "Secretaria de Educação e Cultura"
      ],
-     "valor": 600000,
+     "valor": 1339855.53,
      "valorIrregular": null,
      "receita": false,
-     "valorTexto": "R$ 600.000,00",
+     "valorTexto": "R$ 1.339.855,53",
      "dataTexto": "Dezembro 2026.",
      "mes": 12,
      "anoDesejado": 2026,
@@ -9723,19 +9723,65 @@
      "anoDesejado": 2026,
      "conformeDemanda": false,
      "renovacao": "Não"
+    },
+    {
+     "item": 424,
+     "page": 26,
+     "modalidade": "Contrato",
+     "categoria": "Serviço",
+     "tipo": "Serviço",
+     "objeto": "Contratação de instituição financeira, devidamente autorizada pelo Banco Central do Brasil, para prestação de serviços bancários destinados ao processamento da folha de pagamento e concessão de créditos aos servidores públicos municipais, mediante pagamento de contrapartida financeira ao Município de Pato Branco - PR",
+     "justificativa": "O presente processo consiste na contratação em caráter de exclusividade, da Caixa Econômica Federal como instituição financeira responsável pela gestão de serviços financeiros essenciais para o Município de Pato Branco - PR. O objetivo é assegurar eficiência, segurança e agilidade na centralização e movimentação de recursos financeiros da administração pública municipal.",
+     "unidade": "Serviço",
+     "requisitante": "Sec. de Administração e Finanças",
+     "secretarias": [
+      "Secretaria de Administração e Finanças"
+     ],
+     "valor": null,
+     "valorIrregular": null,
+     "receita": true,
+     "valorTexto": "Receita",
+     "dataTexto": "Dezembro 2026.",
+     "mes": 12,
+     "anoDesejado": 2026,
+     "conformeDemanda": false,
+     "renovacao": "Não"
+    },
+    {
+     "item": 425,
+     "page": 26,
+     "modalidade": "Contrato",
+     "categoria": "Material",
+     "tipo": "Material",
+     "objeto": "Aquisição de Mochilas Escolares para o Ensino da Educação Infantil, Pré-Escola e Fundamental anos Iniciais",
+     "justificativa": "A aquisição das Mochilas Escolares visa garantir condições adequadas de aprendizagem aos alunos da Educação Infantil, Pré-escola e Fundamental anos inicias da rede municipal de ensino, promovendo igualdade de acesso aos instrumentos pedagógicos indispensáveis ao desenvolvimento, locomoção e manuseio dos materiais necessários para o processo pedagógico.",
+     "unidade": "Unidade",
+     "requisitante": "Sec. de Educação e Cultura",
+     "secretarias": [
+      "Secretaria de Educação e Cultura"
+     ],
+     "valor": 771619.75,
+     "valorIrregular": null,
+     "receita": false,
+     "valorTexto": "R$ 771.619,75",
+     "dataTexto": "Dezembro 2026.",
+     "mes": 12,
+     "anoDesejado": 2026,
+     "conformeDemanda": false,
+     "renovacao": "Não"
     }
    ],
    "report": {
-    "count": 422,
-    "max": 423,
+    "count": 424,
+    "max": 425,
     "faltando": [
      347
     ],
     "dup": [],
     "semValor": [],
     "semMes": [],
-    "receitas": 12,
-    "total": 1402158556.1900005,
+    "receitas": 13,
+    "total": 1403652983.4700005,
     "warnings": [
      "Numeração com lacunas, itens não encontrados: 347.",
      "Item 119: valor escrito de forma irregular no PDF (“R$ 3.634272,36”), lido como R$ 3.634.272,36.",
