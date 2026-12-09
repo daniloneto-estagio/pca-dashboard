@@ -1,0 +1,1432 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PCA · Plano de Contratações Anual · Pato Branco</title>
+<meta name="description" content="Painel de transparência do Plano de Contratações Anual (PCA): o que a Prefeitura planeja contratar, por secretaria, categoria e mês.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%232a78d6'/%3E%3Cpath d='M8 12h8M8 16h5M8 8h8' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  color-scheme:light;
+  --page:#f3f3f0; --surface:#fcfcfb; --surface-2:#f0efec;
+  --text:#0b0b0b; --text-2:#52514e; --muted:#898781;
+  --grid:#e1e0d9; --axis:#c3c2b7; --border:rgba(11,11,11,.10);
+  --s1:#2a78d6; --s2:#eb6834;
+  --accent:#2a78d6; --accent-ink:#fff; --accent-wash:rgba(42,120,214,.10);
+  --ok-ink:#006300; --ok-bg:#e9f5e9; --warn-ink:#6b4a00; --warn-bg:#fff4d6; --err-ink:#a32020; --err-bg:#fdeaea;
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 6px 20px rgba(0,0,0,.04);
+}
+@media (prefers-color-scheme: dark){
+  :root:where(:not([data-theme="light"])){
+    color-scheme:dark;
+    --page:#0d0d0d; --surface:#1a1a19; --surface-2:#242422;
+    --text:#f0efec; --text-2:#c3c2b7; --muted:#898781;
+    --grid:#2c2c2a; --axis:#383835; --border:rgba(255,255,255,.10);
+    --s1:#3987e5; --s2:#d95926;
+    --accent:#3987e5; --accent-ink:#fff; --accent-wash:rgba(57,135,229,.16);
+    --ok-ink:#0ca30c; --ok-bg:#132413; --warn-ink:#f3c14d; --warn-bg:#2a2210; --err-ink:#f08080; --err-bg:#2c1515;
+    --shadow:none;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --page:#0d0d0d; --surface:#1a1a19; --surface-2:#242422;
+  --text:#f0efec; --text-2:#c3c2b7; --muted:#898781;
+  --grid:#2c2c2a; --axis:#383835; --border:rgba(255,255,255,.10);
+  --s1:#3987e5; --s2:#d95926;
+  --accent:#3987e5; --accent-ink:#fff; --accent-wash:rgba(57,135,229,.16);
+  --ok-ink:#0ca30c; --ok-bg:#132413; --warn-ink:#f3c14d; --warn-bg:#2a2210; --err-ink:#f08080; --err-bg:#2c1515;
+  --shadow:none;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--page);color:var(--text);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+a{color:var(--accent)}
+.wrap{max-width:1320px;margin:0 auto;padding:0 20px}
+
+/* top bar */
+.topbar{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--border)}
+.topbar .wrap{display:flex;align-items:center;gap:16px;min-height:64px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
+.brand{display:flex;align-items:center;gap:12px;margin-right:auto;min-width:0}
+.brand-mark{width:36px;height:36px;border-radius:9px;background:var(--accent);display:grid;place-items:center;flex:none}
+.brand-mark svg{width:20px;height:20px}
+.brand-kicker{font-size:12px;color:var(--text-2)}
+.brand h1{font-size:17px;margin:0;font-weight:650;letter-spacing:-.01em}
+.tabs{display:flex;gap:2px;background:var(--surface-2);padding:3px;border-radius:9px}
+.tabs button{border:0;background:transparent;padding:6px 12px;border-radius:7px;cursor:pointer;color:var(--text-2);font-weight:550}
+.tabs button[aria-pressed="true"]{background:var(--surface);color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.actions{display:flex;gap:8px;align-items:center}
+.btn{border:1px solid var(--border);background:var(--surface);padding:7px 12px;border-radius:8px;cursor:pointer;font-weight:550;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{background:var(--surface-2)}
+.btn.primary{background:var(--accent);border-color:transparent;color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn.icon{width:36px;justify-content:center;padding:7px 0}
+.btn svg{width:16px;height:16px}
+.menu{position:relative}
+.menu-list{position:absolute;right:0;top:calc(100% + 6px);background:var(--surface);border:1px solid var(--border);border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.15);padding:6px;min-width:270px;z-index:30}
+.menu-list button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:8px 10px;border-radius:7px;cursor:pointer}
+.menu-list button:hover{background:var(--surface-2)}
+.menu-list button.danger{color:var(--err-ink)}
+.menu-list hr{border:0;border-top:1px solid var(--border);margin:6px 0}
+
+/* notices */
+.notice{margin:16px auto 0;border-radius:10px;padding:12px 14px;display:flex;gap:12px;align-items:flex-start;border:1px solid var(--border)}
+.notice.ok{background:var(--ok-bg)} .notice.warn{background:var(--warn-bg)} .notice.err{background:var(--err-bg)}
+.notice .ico{font-weight:700;flex:none;width:20px;text-align:center}
+.notice.ok .ico{color:var(--ok-ink)} .notice.warn .ico{color:var(--warn-ink)} .notice.err .ico{color:var(--err-ink)}
+.notice .body{flex:1}
+.notice ul{margin:6px 0 0;padding-left:18px;color:var(--text-2)}
+.notice .x{border:0;background:transparent;cursor:pointer;font-size:18px;line-height:1;color:var(--text-2)}
+.progress{height:4px;background:var(--surface-2);border-radius:4px;overflow:hidden;margin-top:8px}
+.progress i{display:block;height:100%;background:var(--accent);width:0;transition:width .2s}
+
+main{padding:20px 0 40px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow)}
+
+/* empty state */
+.empty{max-width:720px;margin:48px auto;text-align:center}
+.drop{border:2px dashed var(--axis);border-radius:16px;padding:48px 24px;background:var(--surface);cursor:pointer;transition:border-color .15s,background .15s}
+.drop:hover,.drop.over{border-color:var(--accent);background:var(--accent-wash)}
+.drop h2{margin:12px 0 6px;font-size:20px}
+.drop p{margin:0;color:var(--text-2)}
+.drop .big{width:48px;height:48px;color:var(--accent)}
+.empty .hint{color:var(--text-2);margin-top:18px;font-size:13px}
+
+/* filters */
+.filters{padding:14px;display:grid;grid-template-columns:minmax(220px,2fr) repeat(4,minmax(140px,1fr));gap:10px}
+.filters .row2{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(140px,1fr)) auto;gap:10px;align-items:end}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field label{font-size:12px;color:var(--text-2);font-weight:550}
+.field input,.field select{width:100%;border:1px solid var(--border);background:var(--surface);border-radius:8px;padding:8px 10px;min-width:0}
+.field select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 15px) 55%,calc(100% - 10px) 55%;background-size:5px 5px;background-repeat:no-repeat;padding-right:28px}
+.field input:focus,.field select:focus,.btn:focus-visible,.tabs button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.search{position:relative}
+.search svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--muted)}
+.search input{padding-left:32px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;min-height:0}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--accent-wash);border:1px solid transparent;border-radius:999px;padding:3px 6px 3px 10px;font-size:12.5px}
+.chip b{font-weight:600}
+.chip button{border:0;background:transparent;cursor:pointer;width:18px;height:18px;border-radius:50%;line-height:1;color:var(--text-2)}
+.chip button:hover{background:var(--surface)}
+.linkbtn{border:0;background:transparent;color:var(--accent);cursor:pointer;font-size:12.5px;padding:3px 6px}
+
+/* KPIs */
+.kpis{display:grid;grid-template-columns:1.4fr 1fr 1fr 1.6fr;gap:12px;margin-top:16px}
+.kpi{padding:16px 18px}
+.kpi .lbl{font-size:12.5px;color:var(--text-2);font-weight:550}
+.kpi .val{font-size:26px;font-weight:650;letter-spacing:-.02em;margin-top:4px;white-space:nowrap}
+.kpi .hero{font-size:34px}
+.kpi .sub{font-size:12.5px;color:var(--text-2);margin-top:2px}
+.seg{display:flex;gap:2px;height:8px;margin:12px 0 8px}
+.seg i{display:block;height:100%;border-radius:4px;min-width:2px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--text-2)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.legend b{color:var(--text);font-weight:600}
+
+/* charts */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.grid .span-rows{grid-row:span 2}
+.grid .full{grid-column:1/-1}
+.chart-card{padding:16px 18px;min-width:0}
+.chart-card h3{margin:0;font-size:14.5px;font-weight:650}
+.chart-card .desc{margin:2px 0 12px;font-size:12.5px;color:var(--text-2)}
+.chart-card .foot{margin-top:8px;font-size:12px;color:var(--muted)}
+.chart{width:100%;min-height:60px}
+.chart svg{display:block;overflow:visible}
+.chart text{font-size:12px;fill:var(--text-2)}
+.chart text.val{fill:var(--text);font-variant-numeric:tabular-nums}
+.chart text.tick{fill:var(--muted);font-variant-numeric:tabular-nums;font-size:11px}
+.chart line.axis{stroke:var(--axis);stroke-width:1}
+.chart line.gridl{stroke:var(--grid);stroke-width:1}
+.chart .row,.chart .col{outline:none}
+.chart .row.dim .bar,.chart .col.dim .bar{opacity:.28}
+.chart .row:hover .hit,.chart .col:hover .hit,.chart .row:focus-visible .hit,.chart .col:focus-visible .hit{fill:var(--accent-wash)}
+.chart .row.sel text.lbl{fill:var(--text);font-weight:600}
+.nodata{color:var(--muted);font-size:13px;margin:16px 0}
+
+/* table */
+.table-card{margin-top:12px;overflow:hidden}
+.table-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;flex-wrap:wrap}
+.table-head h3{margin:0;font-size:14.5px}
+.table-head .count{color:var(--text-2);font-size:12.5px}
+.tscroll{overflow:auto;max-width:100%}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:9px 12px;border-top:1px solid var(--border);vertical-align:top}
+th{position:sticky;top:0;background:var(--surface-2);font-size:12px;color:var(--text-2);font-weight:600;white-space:nowrap;border-top:0}
+th button{border:0;background:transparent;font-weight:600;cursor:pointer;padding:0;color:inherit;display:inline-flex;gap:4px;align-items:center}
+th .arr{color:var(--accent)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.n{color:var(--muted);font-variant-numeric:tabular-nums;width:44px}
+tbody tr{cursor:pointer}
+tbody tr:hover td{background:var(--accent-wash)}
+td .obj{font-weight:550;color:var(--text)}
+td .just{color:var(--text-2);font-size:12px;margin-top:2px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.pill{display:inline-block;padding:1px 8px;border-radius:999px;background:var(--surface-2);font-size:12px;white-space:nowrap}
+.more{display:flex;justify-content:center;gap:8px;padding:12px;border-top:1px solid var(--border)}
+
+/* drawer */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.scrim.open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(560px,100%);background:var(--surface);z-index:41;transform:translateX(100%);transition:transform .22s ease;display:flex;flex-direction:column;border-left:1px solid var(--border)}
+.drawer.open{transform:none}
+.drawer header{display:flex;align-items:flex-start;gap:12px;padding:18px 20px;border-bottom:1px solid var(--border)}
+.drawer header h2{font-size:16px;margin:2px 0 0;line-height:1.35}
+.drawer header .k{font-size:12px;color:var(--text-2)}
+.drawer .content{padding:18px 20px;overflow:auto}
+.drawer .money{font-size:28px;font-weight:650;letter-spacing:-.02em}
+.dl{display:grid;grid-template-columns:150px 1fr;gap:10px 14px;margin:16px 0}
+.dl dt{color:var(--text-2);font-size:12.5px}
+.dl dd{margin:0}
+.drawer .just-full{background:var(--surface-2);border-radius:10px;padding:12px 14px;line-height:1.55}
+.drawer .src{margin-top:16px;font-size:12px;color:var(--muted)}
+
+/* compare */
+.cmp-head{display:flex;gap:12px;align-items:end;flex-wrap:wrap;padding:14px 18px}
+.cmp-head .field{width:160px}
+.cmp-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:12px}
+.delta{font-size:13px;font-weight:600;margin-top:4px;color:var(--text-2)}
+.cmp-table td,.cmp-table th{padding:8px 12px}
+.cmp-table tbody tr{cursor:default}
+
+footer{border-top:1px solid var(--border);color:var(--text-2);font-size:12.5px;padding:18px 0 28px}
+footer .wrap{display:flex;gap:6px 18px;flex-wrap:wrap}
+
+.tip{position:fixed;z-index:60;pointer-events:none;background:var(--surface);color:var(--text);border:1px solid var(--border);box-shadow:0 8px 24px rgba(0,0,0,.18);border-radius:8px;padding:8px 10px;font-size:12.5px;max-width:320px;opacity:0;transition:opacity .08s}
+.tip.show{opacity:1}
+.tip strong{display:block;margin-bottom:2px}
+.tip .m{color:var(--text-2)}
+.dropveil{position:fixed;inset:0;z-index:70;background:var(--accent-wash);backdrop-filter:blur(2px);border:3px dashed var(--accent);display:none;place-items:center;font-size:20px;font-weight:650;color:var(--text)}
+.dropveil.show{display:grid}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* modo público: o cidadão não vê as ferramentas de importação/administração */
+body.public #btnImport, body.public .admin-only{display:none!important}
+/* modo incorporado (?embed=1): dentro de um iframe no site da prefeitura */
+body.embed{background:transparent}
+body.embed .brand{display:none}
+body.embed .topbar{position:static;background:transparent;border-bottom:0}
+body.embed .topbar .wrap{justify-content:flex-end;min-height:0}
+body.embed main{padding-top:8px}
+body.embed .wrap{padding:0 8px}
+
+@media (max-width:1100px){
+  .filters{grid-template-columns:1fr 1fr}
+  .filters .row2{grid-template-columns:1fr 1fr}
+  .kpis,.cmp-kpis{grid-template-columns:1fr 1fr}
+  .grid{grid-template-columns:1fr}
+  .grid .span-rows{grid-row:auto}
+}
+body.booting #btnImport{visibility:hidden}
+.btn-filters{display:none}
+@media (max-width:640px){
+  .filters,.filters .row2{grid-template-columns:1fr}
+  .btn-filters{display:inline-flex;justify-content:center}
+  .filters:not(.open) > .field:not(.search), .filters:not(.open) > .row2{display:none}
+  .kpis,.cmp-kpis{grid-template-columns:1fr}
+  .actions .btn .lbl-long{display:none}
+  .dl{grid-template-columns:1fr}
+  .hide-sm{display:none}
+}
+@media print{
+  .topbar .actions,.filters,.more,.notice{display:none!important}
+  body{background:#fff}
+}
+</style>
+</head>
+<body class="booting">
+<header class="topbar">
+  <div class="wrap">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6l1 3h4v14H4V6h4z"/><path d="M8 12h8M8 16h5"/></svg></div>
+      <div>
+        <div class="brand-kicker" id="brandKicker">Prefeitura Municipal de Pato Branco · Transparência</div>
+        <h1 id="brandTitle">Plano de Contratações Anual (PCA)</h1>
+      </div>
+    </div>
+    <nav class="tabs" id="yearTabs" aria-label="Ano do plano" hidden></nav>
+    <div class="actions">
+      <button class="btn primary" id="btnImport" title="Importar PDF do PCA">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
+        <span class="lbl-long">Importar PDF</span>
+      </button>
+      <input type="file" id="fileInput" accept=".pdf,.json,application/pdf,application/json" multiple hidden>
+      <button class="btn" id="btnCsv" title="Exportar itens filtrados (CSV para Excel)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
+        <span class="lbl-long">Exportar</span>
+      </button>
+      <div class="menu">
+        <button class="btn icon" id="btnMore" aria-haspopup="true" aria-expanded="false" title="Mais opções">
+          <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+        </button>
+        <div class="menu-list" id="moreMenu" hidden>
+          <button data-act="share">Copiar link desta consulta</button>
+          <button data-act="print">Imprimir / salvar em PDF</button>
+          <hr>
+          <button data-act="json" id="menuJson">Exportar base de dados (JSON) para publicação</button>
+          <button data-act="import" id="menuImport" hidden>Importar outro PDF (somente neste navegador)</button>
+          <button data-act="remove" class="danger admin-only">Remover o ano exibido</button>
+          <button data-act="clear" class="danger admin-only">Apagar todos os dados importados</button>
+        </div>
+      </div>
+      <button class="btn icon" id="btnTheme" title="Alternar tema claro/escuro" aria-label="Alternar tema claro/escuro">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap"><div id="notice" class="notice" hidden role="status" aria-live="polite"></div></div>
+
+<main class="wrap">
+  <!-- Estado vazio -->
+  <section id="empty" class="empty" hidden>
+    <div class="drop" id="dropzone" tabindex="0" role="button" aria-label="Importar PDF do PCA">
+      <svg class="big" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M12 18v-6M9 15l3-3 3 3"/></svg>
+      <h2>Importe o PDF do Plano de Contratações Anual</h2>
+      <p>Arraste o arquivo aqui ou clique para selecionar. Você pode importar vários anos.</p>
+    </div>
+    <p class="hint">O arquivo é lido no seu próprio navegador e não é enviado a nenhum servidor.<br>Funciona com o PDF padrão do PCA gerado pelo 1Doc (não funciona com PDF escaneado).</p>
+  </section>
+
+  <!-- Painel do ano -->
+  <section id="dash" hidden>
+    <div class="card filters" role="search">
+      <div class="field search">
+        <label for="fQ">Buscar no objeto ou na justificativa</label>
+        <div style="position:relative">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="fQ" type="search" placeholder="Ex.: ambulância, software, asfalto…" autocomplete="off">
+        </div>
+      </div>
+      <button class="btn btn-filters" id="btnMoreFilters" type="button" aria-expanded="false">Mais filtros</button>
+      <div class="field"><label for="fSec">Secretaria requisitante</label><select id="fSec"></select></div>
+      <div class="field"><label for="fCat">Categoria</label><select id="fCat"></select></div>
+      <div class="field"><label for="fTipo">Tipo do item</label><select id="fTipo"></select></div>
+      <div class="field"><label for="fMod">Modalidade</label><select id="fMod"></select></div>
+      <div class="row2">
+        <div class="field"><label for="fMes">Mês desejado</label><select id="fMes"></select></div>
+        <div class="field"><label for="fRen">Renovação</label><select id="fRen"></select></div>
+        <div class="field"><label for="fFaixa">Faixa de valor</label><select id="fFaixa"></select></div>
+        <div class="field"><label for="fUnid">Unidade</label><select id="fUnid"></select></div>
+        <button class="btn" id="btnClear" type="button">Limpar filtros</button>
+      </div>
+    </div>
+    <div class="chips" id="chips"></div>
+
+    <div class="kpis">
+      <div class="card kpi"><div class="lbl">Valor total planejado</div><div class="val hero" id="kTotal">–</div><div class="sub" id="kTotalSub"></div></div>
+      <div class="card kpi"><div class="lbl">Itens de contratação</div><div class="val" id="kItens">–</div><div class="sub" id="kItensSub"></div></div>
+      <div class="card kpi"><div class="lbl">Secretarias envolvidas</div><div class="val" id="kSec">–</div><div class="sub" id="kSecSub"></div></div>
+      <div class="card kpi"><div class="lbl">Modalidade (por valor)</div><div class="seg" id="kModSeg"></div><div class="legend" id="kModLegend"></div><div class="sub" id="kRen" style="margin-top:8px"></div></div>
+    </div>
+
+    <div class="grid">
+      <div class="card chart-card span-rows">
+        <h3>Valor por secretaria requisitante</h3>
+        <p class="desc">Clique em uma barra para filtrar o painel.</p>
+        <div class="chart" id="chSec"></div>
+        <div class="foot">Itens pedidos por mais de uma secretaria aparecem em cada uma delas.</div>
+      </div>
+      <div class="card chart-card">
+        <h3>Valor por categoria</h3>
+        <p class="desc">Material, serviço, obra, locação, TI…</p>
+        <div class="chart" id="chCat"></div>
+      </div>
+      <div class="card chart-card">
+        <h3>Cronograma: valor por mês desejado</h3>
+        <p class="desc">Quando cada contratação deve acontecer.</p>
+        <div class="chart" id="chMes"></div>
+        <div class="foot" id="chMesFoot"></div>
+      </div>
+      <div class="card chart-card full">
+        <h3>Maiores contratações</h3>
+        <p class="desc">Os 10 itens de maior valor dentro dos filtros atuais. Clique para ver os detalhes.</p>
+        <div class="chart" id="chTop"></div>
+      </div>
+    </div>
+
+    <div class="card table-card">
+      <div class="table-head">
+        <h3>Todos os itens</h3>
+        <span class="count" id="tCount"></span>
+      </div>
+      <div class="tscroll">
+        <table>
+          <thead><tr id="tHead"></tr></thead>
+          <tbody id="tBody"></tbody>
+        </table>
+      </div>
+      <div class="more" id="tMore"></div>
+    </div>
+  </section>
+
+  <!-- Comparação -->
+  <section id="compare" hidden>
+    <div class="card cmp-head">
+      <div class="field"><label for="cA">Ano base</label><select id="cA"></select></div>
+      <div class="field"><label for="cB">Comparar com</label><select id="cB"></select></div>
+      <p style="margin:0 0 8px;color:var(--text-2);font-size:12.5px">Compare valores por secretaria e por categoria entre dois planos.</p>
+    </div>
+    <div class="cmp-kpis" id="cKpis"></div>
+    <div class="grid">
+      <div class="card chart-card">
+        <h3>Valor por secretaria</h3>
+        <div class="legend" id="cLegend1" style="margin:4px 0 12px"></div>
+        <div class="chart" id="cChSec"></div>
+      </div>
+      <div class="card chart-card">
+        <h3>Variação por secretaria</h3>
+        <p class="desc">Diferença entre os dois planos.</p>
+        <div class="tscroll"><table class="cmp-table" id="cTabSec"></table></div>
+      </div>
+      <div class="card chart-card">
+        <h3>Valor por categoria</h3>
+        <div class="legend" id="cLegend2" style="margin:4px 0 12px"></div>
+        <div class="chart" id="cChCat"></div>
+      </div>
+      <div class="card chart-card">
+        <h3>Itens recorrentes e novos</h3>
+        <p class="desc">Itens com objeto igual ou muito parecido nos dois planos.</p>
+        <div id="cRec"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap" id="footer"></div></footer>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-hidden="true" aria-labelledby="dTitle" role="dialog">
+  <header>
+    <div style="flex:1;min-width:0"><div class="k" id="dKicker"></div><h2 id="dTitle"></h2></div>
+    <button class="btn icon" id="dClose" aria-label="Fechar">✕</button>
+  </header>
+  <div class="content" id="dBody"></div>
+</aside>
+<div class="tip" id="tip" role="tooltip"></div>
+<div class="dropveil" id="dropveil">Solte o PDF do PCA para importar</div>
+
+<script type="module">
+/* =========================================================================
+   Dashboard do PCA: importa o PDF padrão (1Doc) direto no navegador.
+   ========================================================================= */
+/* ---- CONFIGURAÇÃO: ajuste aqui os textos ao publicar em outro órgão ---- */
+const CONFIG = {
+  orgao: 'Prefeitura Municipal de Pato Branco',
+  titulo: 'Plano de Contratações Anual (PCA)',
+  tituloAba: 'PCA · Plano de Contratações Anual · Pato Branco',
+};
+/* Endereço com ?admin mostra as ferramentas de importação mesmo com dados publicados.
+   Endereço com ?embed=1 esconde o cabeçalho, para uso dentro de um iframe. */
+const PARAMS = new URLSearchParams(location.search);
+const ADMIN = PARAMS.has('admin');
+const EMBED = PARAMS.get('embed') === '1';
+const PDFJS_LOCAL = './vendor/pdfjs/';
+const PDFJS_CDN = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/';
+const STORE_KEY = 'pca-dashboard:v1';
+const PUBLISHED_JSON = 'dados/pca.json';
+
+const MONTHS = ['janeiro','fevereiro','marco','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const MES = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+const MES_LONG = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const FAIXAS = {
+  a: [0, 50000, 'Até R$ 50 mil'],
+  b: [50000, 500000, 'R$ 50 mil a R$ 500 mil'],
+  c: [500000, 5e6, 'R$ 500 mil a R$ 5 milhões'],
+  d: [5e6, Infinity, 'Acima de R$ 5 milhões'],
+};
+// Secretarias: nome canônico + rótulo curto + padrão (texto sem acento, minúsculo)
+const SECRETARIAS = [
+  ['Todas as Secretarias', 'Todas as Secretarias', /todas as secretarias/],
+  ['Secretaria de Administração e Finanças', 'Administração e Finanças', /administra|financas/],
+  ['Secretaria de Saúde', 'Saúde', /saude/],
+  ['Secretaria de Mobilidade e Transportes', 'Mobilidade e Transportes', /mobilidade|transportes?\b/],
+  ['Secretaria de Educação e Cultura', 'Educação e Cultura', /educa|\bcultura/], // \b evita casar com "agricultura"
+  ['Secretaria de Ciência, Tecnologia e Inovação', 'Ciência, Tecnologia e Inovação', /ciencia|tecnologia|inovacao/],
+  ['Secretaria de Meio Ambiente', 'Meio Ambiente', /meio amb|ambiente|ambietne/],
+  ['Secretaria de Engenharia e Obras', 'Engenharia e Obras', /engenharia|obras/],
+  ['Secretaria de Esporte e Lazer', 'Esporte e Lazer', /esporte|lazer/],
+  ['Secretaria de Assistência Social', 'Assistência Social', /assistencia/],
+  ['Secretaria de Desenvolvimento Econômico', 'Desenvolvimento Econômico', /econom/],
+  ['Secretaria de Planejamento Urbano', 'Planejamento Urbano', /planejamento/],
+  ['Secretaria de Agricultura', 'Agricultura', /agricultura/],
+  ['Secretaria de Políticas Públicas para as Mulheres', 'Políticas para as Mulheres', /mulher/],
+  ['Procuradoria', 'Procuradoria', /procuradoria/],
+  ['PROCON', 'PROCON', /procon/],
+  ['Comunicação', 'Comunicação', /comunica/],
+  ['Controladoria', 'Controladoria', /controladoria/],
+];
+const SEC_SHORT = Object.fromEntries(SECRETARIAS.map(s => [s[0], s[1]]));
+const shortSec = s => SEC_SHORT[s] || s;
+
+const $ = s => document.querySelector(s);
+const norm = s => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const BRL = new Intl.NumberFormat('pt-BR', {style:'currency', currency:'BRL'});
+const BRLc = new Intl.NumberFormat('pt-BR', {style:'currency', currency:'BRL', notation:'compact', maximumFractionDigits:1});
+const INT = new Intl.NumberFormat('pt-BR');
+const PCT = new Intl.NumberFormat('pt-BR', {style:'percent', maximumFractionDigits:1});
+const money = v => v == null ? '–' : BRL.format(v);
+const moneyC = v => v == null ? '–' : BRLc.format(v);
+const sum = (arr, f = x => x) => arr.reduce((a, x) => a + (f(x) || 0), 0);
+
+/* ------------------------------------------------------------------ PDF -- */
+let pdfjsPromise = null;
+function loadPdfjs() {
+  if (!pdfjsPromise) {
+    const tryLoad = base => import(base + 'pdf.min.mjs').then(m => { m.GlobalWorkerOptions.workerSrc = base + 'pdf.worker.min.mjs'; return m; });
+    pdfjsPromise = (location.protocol.startsWith('http') ? tryLoad(PDFJS_LOCAL) : Promise.reject())
+      .catch(() => tryLoad(PDFJS_CDN))
+      .catch(err => { pdfjsPromise = null; throw new Error('Não foi possível carregar o leitor de PDF (pdf.js). Verifique a conexão com a internet.'); });
+  }
+  return pdfjsPromise;
+}
+
+async function extractPages(buffer, onProgress) {
+  const pdfjs = await loadPdfjs();
+  const doc = await pdfjs.getDocument({data: new Uint8Array(buffer)}).promise;
+  const pages = [];
+  for (let p = 1; p <= doc.numPages; p++) {
+    const page = await doc.getPage(p);
+    const vp = page.getViewport({scale: 1});
+    const tc = await page.getTextContent();
+    const items = [];
+    for (const it of tc.items) {
+      if (!it.str || !it.str.trim()) continue;
+      const t = pdfjs.Util.transform(vp.transform, it.transform);
+      const rot = Math.abs(t[1]) > 0.01 || Math.abs(t[2]) > 0.01;
+      items.push({x: t[4], y: t[5], w: it.width, s: it.str, rot});
+    }
+    pages.push({w: vp.width, h: vp.height, items});
+    onProgress && onProgress(p / doc.numPages);
+  }
+  return pages;
+}
+
+const COLS = ['item','modalidade','categoria','tipo','objeto','justificativa','unidade','requisitante','valor','data','renovacao'];
+const HEAD_RE = {
+  item: /^item$/, modalidade: /^(registro de|precos ou|contrato)$/, categoria: /^categoria/, tipo: /^tipo/,
+  objeto: /^(produto|objeto)/, justificativa: /^justificativa/, unidade: /^unid/, requisitante: /^requisitante/,
+  valor: /^valor/, data: /^data/, renovacao: /^renova/,
+};
+
+/* Lê a tabela a partir das posições do texto. As colunas são localizadas pelo
+   cabeçalho do próprio arquivo; as linhas, pelo número do item. Como cada célula
+   é centralizada verticalmente na linha, blocos de texto são atribuídos ao item
+   cujo número fica no centro do bloco. */
+function parseLayout(pages) {
+  let year = null, verifyUrl = null;
+  for (const pg of pages) for (const it of pg.items) {
+    if (!year) { const m = norm(it.s).match(/plano de contratacoes anual\s*(20\d\d)/); if (m) year = m[1]; }
+    if (!verifyUrl) { const m = it.s.match(/https?:\/\/\S*1doc\.com\.br\/verificacao\/[\w-]+/i); if (m) verifyUrl = m[0]; }
+  }
+  let hp = -1, req = null;
+  for (let i = 0; i < pages.length && hp < 0; i++) {
+    req = pages[i].items.find(it => !it.rot && /^requisitante$/.test(norm(it.s.trim())));
+    if (req) hp = i;
+  }
+  if (hp < 0) throw new Error('Não encontrei o cabeçalho da tabela (coluna "Requisitante"). Confira se o PDF é o PCA no modelo padrão.');
+  const H = pages[hp].items.filter(it => !it.rot && Math.abs(it.y - req.y) <= 8.5);
+  const centers = {}, missing = [];
+  for (const c of COLS) {
+    const cand = H.filter(it => HEAD_RE[c].test(norm(it.s.trim()))).sort((a, b) => a.x - b.x)[0];
+    if (cand) centers[c] = cand.x + cand.w / 2; else missing.push(c);
+  }
+  if (missing.length) throw new Error('Colunas não encontradas no cabeçalho: ' + missing.join(', ') + '.');
+  for (let i = 1; i < COLS.length; i++) if (centers[COLS[i]] <= centers[COLS[i-1]]) throw new Error('A ordem das colunas do PDF é diferente do modelo esperado.');
+  const bounds = COLS.map((c, i) => {
+    const L = i ? (centers[COLS[i-1]] + centers[c]) / 2 : -Infinity;
+    const R = i < COLS.length - 1 ? (centers[c] + centers[COLS[i+1]]) / 2 : centers[c] + (centers[c] - L) + 10;
+    return {c, L, R};
+  });
+  const colOf = x => { for (const b of bounds) if (x >= b.L && x < b.R) return b.c; return null; };
+  const headerBottom = Math.max(...H.map(it => it.y)) + 1.5;
+
+  const rows = [];
+  for (let pi = hp; pi < pages.length; pi++) {
+    const pg = pages[pi];
+    if (pg.w < pg.h) continue; // página de verificação de assinaturas (retrato)
+    const minY = pi === hp ? headerBottom : 0;
+    const byCol = Object.fromEntries(COLS.map(c => [c, []]));
+    for (const it of pg.items) {
+      if (it.rot || it.y <= minY) continue;
+      const c = colOf(it.x + it.w / 2);
+      if (c) byCol[c].push(it);
+    }
+    const pageRows = byCol.item
+      .filter(it => /^\d{1,4}$/.test(it.s.trim()))
+      .map(it => ({n: +it.s.trim(), y: it.y, page: pi + 1, cells: Object.fromEntries(COLS.map(c => [c, []]))}))
+      .sort((a, b) => a.y - b.y);
+    const prev = rows.length ? rows[rows.length - 1] : null;
+    for (const c of COLS) {
+      if (c === 'item') continue;
+      const lines = toLines(byCol[c], pi);
+      if (!lines.length) continue;
+      if (!pageRows.length) { if (prev) prev.cells[c].push(...lines); continue; }
+      splitGap(lines, 11).forEach((b, bi) => {
+        // texto no topo da página, acima do 1º item e sem item próprio: continuação da linha anterior
+        if (bi === 0 && prev && !matchAnchor(b, pageRows) && b[b.length - 1].y < pageRows[0].y - 4) { prev.cells[c].push(...b); return; }
+        assignBlock(b, pageRows, c);
+      });
+    }
+    rows.push(...pageRows);
+  }
+  if (!rows.length) throw new Error('Nenhum item foi encontrado na tabela do PDF.');
+
+  const items = rows.map(buildRecord);
+  const warnings = [];
+  // Conferência de consistência: uma célula com dois valores (ou vazia) indica texto atribuído à linha errada
+  const count = (s, re) => (norm(s).match(re) || []).length;
+  const KW_CAT = /\b(material|servico|locacao|obra|permissao|solucoe?s?|continuado|consumo|aquisicao|equip)/g;
+  const KW_MOD = /\b(rp|contrato|registro|dispensa|leilao|chamamento|termo|inexigibilidade)\b/g;
+  const suspeitos = [];
+  for (const i of items) {
+    const raw = i._raw, motivos = [];
+    if (count(i.dataTexto, /\b(jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|nob|dez)/g) > 1) motivos.push('mais de um mês');
+    const nRen = count(raw.ren, /\b(sim|nao)\b/g); if (nRen !== 1) motivos.push(nRen ? 'renovação duplicada' : 'renovação vazia');
+    if (!i.objeto) motivos.push('objeto vazio');
+    if (!i.requisitante) motivos.push('requisitante vazio');
+    if (!raw.mod || count(raw.mod, KW_MOD) > 1) motivos.push('modalidade');
+    if (!raw.cat || count(raw.cat, KW_CAT) > 2) motivos.push('categoria');
+    if (!raw.tipo || count(raw.tipo, KW_CAT) > 2) motivos.push('tipo');
+    if ((i.valorTexto.match(/R\$/g) || []).length > 1) motivos.push('mais de um valor');
+    if (motivos.length) suspeitos.push(`${i.item} (${motivos.join(', ')})`);
+    delete i._raw;
+  }
+  if (suspeitos.length) warnings.push(`Itens com células a conferir: ${suspeitos.length > 12 ? suspeitos.slice(0, 12).join('; ') + ` e mais ${suspeitos.length - 12}` : suspeitos.join('; ')}.`);
+  const nums = items.map(i => i.item);
+  const max = Math.max(...nums);
+  const set = new Set(nums);
+  const faltando = []; for (let n = 1; n <= max; n++) if (!set.has(n)) faltando.push(n);
+  const dup = nums.filter((n, i) => nums.indexOf(n) !== i);
+  const semValor = items.filter(i => i.valor == null && !i.receita).map(i => i.item);
+  const receitas = items.filter(i => i.receita).length;
+  const semMes = items.filter(i => !i.mes).map(i => i.item);
+  if (faltando.length) warnings.push(`Numeração com lacunas, itens não encontrados: ${listNums(faltando)}.`);
+  if (dup.length) warnings.push(`Itens com número repetido: ${listNums([...new Set(dup)])}.`);
+  if (semValor.length) warnings.push(`Itens sem valor identificado: ${listNums(semValor)}.`);
+  for (const i of items.filter(i => i.valorIrregular)) warnings.push(`Item ${i.item}: valor escrito de forma irregular no PDF (“${i.valorIrregular}”), lido como ${money(i.valor)}.`);
+  if (semMes.length) warnings.push(`Itens sem mês desejado identificado: ${listNums(semMes)}.`);
+  return {year, verifyUrl, items, report: {count: items.length, max, faltando, dup, semValor, semMes, receitas, total: sum(items, i => i.valor), warnings}};
+}
+const listNums = a => a.length > 15 ? a.slice(0, 15).join(', ') + ` e mais ${a.length - 15}` : a.join(', ');
+
+function toLines(items, pi) {
+  const sorted = [...items].sort((a, b) => a.y - b.y || a.x - b.x);
+  const lines = [];
+  for (const it of sorted) {
+    const last = lines[lines.length - 1];
+    if (last && Math.abs(it.y - last.y) < 2) last.parts.push(it);
+    else lines.push({y: it.y, parts: [it]});
+  }
+  return lines.map(l => ({y: l.y, o: pi * 10000 + l.y, t: l.parts.sort((a, b) => a.x - b.x).map(p => p.s.trim()).join(' ')}));
+}
+function splitGap(lines, gap) {
+  const blocks = [[lines[0]]];
+  for (let i = 1; i < lines.length; i++) {
+    if (lines[i].y - lines[i-1].y > gap) blocks.push([lines[i]]); else blocks[blocks.length - 1].push(lines[i]);
+  }
+  return blocks;
+}
+function matchAnchor(b, rows) {
+  const top = b[0].y, bot = b[b.length - 1].y, center = (top + bot) / 2;
+  const inside = rows.filter(r => r.y >= top - 1 && r.y <= bot + 1);
+  if (inside.length > 1) return null; // bloco cobre mais de uma linha da tabela
+  let best = null, bd = Infinity;
+  for (const r of rows) { const d = Math.abs(r.y - center); if (d < bd) { bd = d; best = r; } }
+  return bd <= 4 ? best : null;
+}
+function assignBlock(b, rows, c) {
+  const r = matchAnchor(b, rows);
+  if (r) { r.cells[c].push(...b); return; }
+  if (b.length === 1) {
+    let best = rows[0], bd = Infinity;
+    for (const row of rows) { const d = Math.abs(row.y - b[0].y); if (d < bd) { bd = d; best = row; } }
+    best.cells[c].push(b[0]); return;
+  }
+  let gi = 1, g = -1;
+  for (let i = 1; i < b.length; i++) { const d = b[i].y - b[i-1].y; if (d > g) { g = d; gi = i; } }
+  assignBlock(b.slice(0, gi), rows, c);
+  assignBlock(b.slice(gi), rows, c);
+}
+const cellText = (r, c) => r.cells[c].sort((a, b) => a.o - b.o).map(l => l.t).join(' ').replace(/\s+/g, ' ').replace(/\s+([,.;:])/g, '$1').trim();
+
+function buildRecord(r) {
+  const get = c => cellText(r, c);
+  const modRaw = get('modalidade');
+  const catRaw = get('categoria');
+  const tipoRaw = get('tipo');
+  const reqRaw = get('requisitante');
+  const valTxt = get('valor');
+  const dataTxt = get('data');
+  const renTxt = get('renovacao');
+  const vm = valTxt.match(/R\$\s*(\d[\d.,]*\d|\d)/);
+  const valor = vm ? parseMoney(vm[1]) : null;
+  const valorIrregular = vm && !/^\d{1,3}(\.\d{3})*(,\d{2})?$/.test(vm[1]) ? 'R$ ' + vm[1] : null;
+  const receita = !vm && /receita/i.test(valTxt);
+  const nd = norm(dataTxt);
+  const mi = monthIndex(nd);
+  const ym = dataTxt.match(/20\d\d/) || dataTxt.match(/\/(\d\d)\b/);
+  return {
+    item: r.n,
+    page: r.page,
+    modalidade: /contrat/i.test(modRaw) ? 'Contrato' : /^rp\b|registro/i.test(modRaw) ? 'Registro de Preços' : (modRaw || 'Não informado'),
+    categoria: normCategoria(catRaw),
+    tipo: normTipo(tipoRaw),
+    objeto: get('objeto'),
+    justificativa: get('justificativa'),
+    unidade: normUnid(get('unidade')),
+    requisitante: reqRaw,
+    secretarias: mapSecretarias(reqRaw),
+    valor,
+    valorIrregular,
+    receita,
+    valorTexto: valTxt,
+    dataTexto: dataTxt,
+    mes: mi >= 0 ? mi + 1 : null,
+    anoDesejado: ym ? (ym[1] ? 2000 + +ym[1] : +ym[0]) : null,
+    conformeDemanda: /demanda/.test(nd),
+    renovacao: /\bsim\b/i.test(renTxt) ? 'Sim' : /\bn[aã]o\b/i.test(renTxt) ? 'Não' : (renTxt || 'Não informado'),
+    _raw: {ren: renTxt, mod: modRaw, cat: catRaw, tipo: tipoRaw},
+  };
+}
+// "1.234.567,89" → 1234567.89. Tolera digitação irregular ("3.634272,36", "8.000,000,00"):
+// um separador seguido de exatamente 2 dígitos no final é o decimal; os demais são milhar.
+function parseMoney(s) {
+  const dec = s.match(/[.,](\d{2})$/);
+  const intPart = (dec ? s.slice(0, -3) : s).replace(/[.,]/g, '');
+  return parseFloat(intPart + (dec ? '.' + dec[1] : ''));
+}
+// aceita nome completo, abreviação ("set/26") e erros de digitação comuns ("Outrubro", "Nobembro")
+const MONTH_PREFIX = {jan: 0, fev: 1, mar: 2, abr: 3, mai: 4, jun: 5, jul: 6, ago: 7, set: 8, out: 9, nov: 10, nob: 10, dez: 11};
+function monthIndex(nd) {
+  const full = MONTHS.findIndex(m => nd.includes(m));
+  if (full >= 0) return full;
+  const m = nd.match(/\b(jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|nob|dez)/);
+  return m ? MONTH_PREFIX[m[1]] : -1;
+}
+function normCategoria(s) {
+  const n = norm(s);
+  if (/solu/.test(n)) return 'Soluções de TI';
+  if (!s) return 'Não informado';
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+function normTipo(s) {
+  const n = norm(s);
+  if (/^(material\s*\/?\s*)?equip/.test(n)) return 'Equipamento permanente';
+  if (!s) return 'Não informado';
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+function normUnid(s) {
+  const n = norm(s).replace(/\./g, '');
+  if (/^(unid|und|un)$/.test(n)) return 'Unidade';
+  if (/^sv$/.test(n)) return 'Serviço';
+  return s || 'Não informado';
+}
+function mapSecretarias(raw) {
+  const n = norm(raw).replace(/\s+/g, ' ');
+  if (!n) return ['Não informado'];
+  if (/todas as secretarias/.test(n)) return ['Todas as Secretarias'];
+  const out = SECRETARIAS.filter(([, , re]) => re.test(n)).map(s => s[0]);
+  return out.length ? out : [raw];
+}
+
+/* ---------------------------------------------------------------- STATE -- */
+const state = {
+  datasets: {},
+  view: null,
+  filters: emptyFilters(),
+  sort: {key: 'valor', dir: -1},
+  shown: 50,
+  cmp: {a: null, b: null},
+};
+function emptyFilters() { return {q: '', sec: '', cat: '', tipo: '', mod: '', ren: '', mes: '', faixa: '', unid: ''}; }
+
+function prepare(ds) {
+  for (const i of ds.items) i._s = ' ' + norm([i.item, i.objeto, i.justificativa, i.requisitante, i.categoria, i.tipo].join(' ')) + ' ';
+  return ds;
+}
+function saveLocal() {
+  try {
+    const clean = {};
+    for (const [y, ds] of Object.entries(state.datasets)) if (ds.source !== 'publicado') clean[y] = {...ds, items: ds.items.map(({_s, ...rest}) => rest)};
+    localStorage.setItem(STORE_KEY, JSON.stringify({datasets: clean}));
+  } catch (e) { notify('warn', 'Não foi possível salvar os dados neste navegador.', [String(e.message || e)]); }
+}
+function loadLocal() {
+  try { const raw = localStorage.getItem(STORE_KEY); if (raw) return JSON.parse(raw).datasets || {}; } catch {}
+  return {};
+}
+function addDataset(ds) {
+  const key = String(ds.year || 'Sem ano');
+  const cur = state.datasets[key];
+  // mantém a versão mais recente (publicada ou importada neste navegador)
+  if (cur && cur.importedAt && ds.importedAt && cur.importedAt > ds.importedAt) return key;
+  state.datasets[key] = prepare(ds);
+  return key;
+}
+
+/* --------------------------------------------------------------- IMPORT -- */
+async function importFiles(files) {
+  let lastKey = null;
+  const notes = [];
+  for (const file of files) {
+    const name = file.name || 'arquivo';
+    try {
+      if (/\.json$/i.test(name) || file.type === 'application/json') {
+        const data = JSON.parse(await file.text());
+        const list = data.datasets ? Object.values(data.datasets) : [data];
+        for (const ds of list) { if (!ds.items) throw new Error('JSON sem itens.'); lastKey = addDataset({...ds, source: 'json'}); }
+        notes.push(['ok', `Base importada de ${name}: ${list.length} plano(s).`, []]);
+      } else {
+        lastKey = await importPdfBuffer(await file.arrayBuffer(), name);
+        notes.push(lastNote);
+      }
+    } catch (e) {
+      console.error(e);
+      notes.push(['err', `Não foi possível importar "${name}".`, [e.message || String(e)]]);
+    }
+  }
+  if (notes.length) notifyMany(notes);
+  if (lastKey) { state.view = lastKey; state.filters = emptyFilters(); state.shown = 50; saveLocal(); render(); }
+}
+let lastNote = null;
+async function importPdfBuffer(buffer, name) {
+  showProgress(`Lendo ${name}…`, 0);
+  const pages = await extractPages(buffer, p => showProgress(`Lendo ${name}…`, p));
+  const parsed = parseLayout(pages);
+  let year = parsed.year;
+  if (!year) { const m = name.match(/20\d\d/); year = m ? m[0] : 'Sem ano'; }
+  const ds = {year, fileName: name, importedAt: new Date().toISOString(), verifyUrl: parsed.verifyUrl, pages: pages.length, items: parsed.items, report: parsed.report, source: 'pdf'};
+  const replaced = !!state.datasets[year];
+  addDataset(ds);
+  const r = parsed.report;
+  const okSeq = !r.faltando.length && !r.dup.length;
+  const msg = `PCA ${year} importado${replaced ? ' (substituiu a versão anterior)' : ''}: ${INT.format(r.count)} itens · total ${money(r.total)}`
+    + (r.receitas ? ` · ${r.receitas} itens de receita (outorgas/leilões, sem valor de despesa)` : '')
+    + (okSeq ? ` · numeração 1–${r.max} completa.` : '.');
+  lastNote = [r.warnings.length ? 'warn' : 'ok', msg, r.warnings.length ? [...r.warnings, 'Confira esses itens no PDF original.'] : []];
+  notify(...lastNote);
+  return year;
+}
+
+/* --------------------------------------------------------------- FILTER -- */
+function applyFilters(items, f) {
+  const terms = norm(f.q).split(/\s+/).filter(Boolean);
+  return items.filter(i => {
+    if (f.sec && !i.secretarias.includes(f.sec)) return false;
+    if (f.cat && i.categoria !== f.cat) return false;
+    if (f.tipo && i.tipo !== f.tipo) return false;
+    if (f.mod && i.modalidade !== f.mod) return false;
+    if (f.ren && i.renovacao !== f.ren) return false;
+    if (f.unid && i.unidade !== f.unid) return false;
+    if (f.mes) { if (f.mes === 'demanda') { if (!i.conformeDemanda) return false; } else if (i.mes !== +f.mes) return false; }
+    if (f.faixa) { const [a, b] = FAIXAS[f.faixa]; if (!(i.valor >= a && i.valor < b)) return false; }
+    if (terms.length && !terms.every(t => i._s.includes(t))) return false;
+    return true;
+  });
+}
+const without = (k) => ({...state.filters, [k]: ''});
+function groupBy(items, keyFn) {
+  const m = new Map();
+  for (const i of items) {
+    const keys = [].concat(keyFn(i)).filter(k => k != null && k !== '');
+    for (const k of keys) { const g = m.get(k) || {key: k, value: 0, count: 0}; g.value += i.valor || 0; g.count++; m.set(k, g); }
+  }
+  return [...m.values()];
+}
+
+/* ---------------------------------------------------------------- CHART -- */
+const SVGNS = 'http://www.w3.org/2000/svg';
+function svgEl(tag, attrs, parent) { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+const measureCtx = document.createElement('canvas').getContext('2d');
+function textW(t, size = 12, weight = 400) { measureCtx.font = `${weight} ${size}px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif`; return measureCtx.measureText(t).width; }
+function truncate(t, maxW, size = 12) {
+  if (textW(t, size) <= maxW) return t;
+  let lo = 0, hi = t.length;
+  while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (textW(t.slice(0, mid) + '…', size) <= maxW) lo = mid; else hi = mid - 1; }
+  return t.slice(0, lo).trimEnd() + '…';
+}
+function hPath(x, y, w, h, r = 4) { // ponta arredondada à direita, quadrada na base
+  if (w <= 0) return '';
+  r = Math.min(r, w, h / 2);
+  return `M${x},${y}H${x + w - r}A${r},${r} 0 0 1 ${x + w},${y + r}V${y + h - r}A${r},${r} 0 0 1 ${x + w - r},${y + h}H${x}Z`;
+}
+function vPath(x, y, w, h, r = 4) { // topo arredondado, base quadrada
+  if (h <= 0) return '';
+  r = Math.min(r, h, w / 2);
+  return `M${x},${y + h}V${y + r}A${r},${r} 0 0 1 ${x + r},${y}H${x + w - r}A${r},${r} 0 0 1 ${x + w},${y + r}V${y + h}Z`;
+}
+function niceStep(max, n = 4) {
+  const raw = max / n, p = Math.pow(10, Math.floor(Math.log10(raw || 1))), f = raw / p;
+  return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p;
+}
+const tip = $('#tip');
+function showTip(e, html) {
+  tip.innerHTML = html; tip.classList.add('show');
+  const pad = 14, r = tip.getBoundingClientRect();
+  let x = e.clientX + pad, y = e.clientY + pad;
+  if (x + r.width > innerWidth - 8) x = e.clientX - r.width - pad;
+  if (y + r.height > innerHeight - 8) y = e.clientY - r.height - pad;
+  tip.style.left = x + 'px'; tip.style.top = y + 'px';
+}
+function tipAt(el, html) { const b = el.getBoundingClientRect(); showTip({clientX: b.left + b.width / 2, clientY: b.top + b.height / 2}, html); }
+const hideTip = () => tip.classList.remove('show');
+function bindInteractive(g, rowData, o) {
+  const html = () => o.tip(rowData);
+  g.addEventListener('mousemove', e => showTip(e, html()));
+  g.addEventListener('mouseleave', hideTip);
+  g.addEventListener('focus', () => tipAt(g, html()));
+  g.addEventListener('blur', hideTip);
+  if (o.onSelect) {
+    g.style.cursor = 'pointer';
+    g.setAttribute('tabindex', '0');
+    g.setAttribute('role', 'button');
+    g.addEventListener('click', () => { hideTip(); o.onSelect(rowData); });
+    g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); hideTip(); o.onSelect(rowData); } });
+  }
+}
+
+/* Barras horizontais, série única. rows: [{key,label,value,count}] */
+function hbarChart(box, rows, o = {}) {
+  box.innerHTML = '';
+  if (!rows.length) { box.innerHTML = '<p class="nodata">Nenhum item para os filtros atuais.</p>'; return; }
+  const W = Math.max(280, box.clientWidth || 520), rowH = o.rowH || 28, barH = 16;
+  const labelW = Math.min(Math.round(W * (o.labelFrac || 0.36)), Math.ceil(Math.max(...rows.map(r => textW(r.label)))) + 10);
+  const valW = Math.ceil(Math.max(...rows.map(r => textW(moneyC(r.value))))) + 12;
+  const plotW = Math.max(40, W - labelW - valW);
+  const max = Math.max(...rows.map(r => r.value)) || 1;
+  const H = rows.length * rowH;
+  const svg = svgEl('svg', {width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: 'group', 'aria-label': o.aria || ''});
+  rows.forEach((r, i) => {
+    const y = i * rowH;
+    const cls = 'row' + (o.selected ? (o.selected === r.key ? ' sel' : ' dim') : '');
+    const g = svgEl('g', {class: cls, 'aria-label': `${r.label}: ${money(r.value)}`}, svg);
+    svgEl('rect', {x: 0, y, width: W, height: rowH, rx: 6, fill: 'transparent', class: 'hit'}, g);
+    const lt = svgEl('text', {x: labelW - 10, y: y + rowH / 2, class: 'lbl', 'text-anchor': 'end', 'dominant-baseline': 'central'}, g);
+    lt.textContent = truncate(r.label, labelW - 14);
+    const bw = r.value > 0 ? Math.max(2, r.value / max * plotW) : 0;
+    svgEl('path', {d: hPath(labelW, y + (rowH - barH) / 2, bw, barH), fill: o.color || 'var(--s1)', class: 'bar'}, g);
+    const vt = svgEl('text', {x: labelW + bw + 6, y: y + rowH / 2, class: 'val', 'dominant-baseline': 'central'}, g);
+    vt.textContent = moneyC(r.value);
+    bindInteractive(g, r, o);
+  });
+  svgEl('line', {x1: labelW, x2: labelW, y1: 0, y2: H, class: 'axis'}, svg);
+  box.appendChild(svg);
+}
+
+/* Colunas (meses). cols: [{key,label,value,count}] */
+function columnChart(box, cols, o = {}) {
+  box.innerHTML = '';
+  if (!cols.some(c => c.value > 0)) { box.innerHTML = '<p class="nodata">Nenhum item para os filtros atuais.</p>'; return; }
+  const W = Math.max(280, box.clientWidth || 520), H = 230, padT = 22, padB = 24;
+  const max = Math.max(...cols.map(c => c.value));
+  const step = niceStep(max, 4), top = Math.ceil(max / step) * step;
+  const ticks = []; for (let v = 0; v <= top + 1e-6; v += step) ticks.push(v);
+  const padL = Math.ceil(Math.max(...ticks.map(t => textW(moneyC(t), 11)))) + 10;
+  const plotW = W - padL, plotH = H - padT - padB;
+  const yOf = v => padT + plotH - v / top * plotH;
+  const svg = svgEl('svg', {width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: 'group', 'aria-label': o.aria || ''});
+  for (const t of ticks) {
+    svgEl('line', {x1: padL, x2: W, y1: yOf(t), y2: yOf(t), class: t === 0 ? 'axis' : 'gridl'}, svg);
+    const tt = svgEl('text', {x: padL - 8, y: yOf(t), class: 'tick', 'text-anchor': 'end', 'dominant-baseline': 'central'}, svg);
+    tt.textContent = moneyC(t);
+  }
+  const slot = plotW / cols.length, bw = Math.min(24, slot * 0.62);
+  const maxIdx = cols.findIndex(c => c.value === max);
+  cols.forEach((c, i) => {
+    const x = padL + i * slot;
+    const cls = 'col' + (o.selected ? (String(o.selected) === String(c.key) ? ' sel' : ' dim') : '');
+    const g = svgEl('g', {class: cls, 'aria-label': `${c.full || c.label}: ${money(c.value)}`}, svg);
+    svgEl('rect', {x: x + 1, y: padT - 18, width: slot - 2, height: plotH + 18 + padB, rx: 6, fill: 'transparent', class: 'hit'}, g);
+    const h = c.value > 0 ? Math.max(2, c.value / top * plotH) : 0;
+    svgEl('path', {d: vPath(x + (slot - bw) / 2, padT + plotH - h, bw, h), fill: 'var(--s1)', class: 'bar'}, g);
+    const lt = svgEl('text', {x: x + slot / 2, y: H - 6, class: 'tick', 'text-anchor': 'middle'}, g);
+    lt.textContent = c.label;
+    if (i === maxIdx) {
+      const vt = svgEl('text', {x: x + slot / 2, y: padT + plotH - h - 6, class: 'val', 'text-anchor': 'middle'}, g);
+      vt.textContent = moneyC(c.value);
+    }
+    bindInteractive(g, c, o);
+  });
+  box.appendChild(svg);
+}
+
+/* Barras agrupadas (comparação de 2 anos). rows: [{key,label,a,b}] */
+function groupedChart(box, rows, o) {
+  box.innerHTML = '';
+  if (!rows.length) { box.innerHTML = '<p class="nodata">Sem dados.</p>'; return; }
+  const W = Math.max(280, box.clientWidth || 520), rowH = 38, barH = 12, gap = 2, padB = 22;
+  const labelW = Math.min(Math.round(W * 0.36), Math.ceil(Math.max(...rows.map(r => textW(r.label)))) + 10);
+  const max = Math.max(...rows.flatMap(r => [r.a, r.b])) || 1;
+  const step = niceStep(max, 3), top = Math.ceil(max / step) * step;
+  const plotW = W - labelW - 16;
+  const xOf = v => labelW + v / top * plotW;
+  const H = rows.length * rowH + padB;
+  const svg = svgEl('svg', {width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: 'group', 'aria-label': o.aria || ''});
+  for (let v = 0; v <= top + 1e-6; v += step) {
+    svgEl('line', {x1: xOf(v), x2: xOf(v), y1: 0, y2: H - padB, class: v === 0 ? 'axis' : 'gridl'}, svg);
+    const t = svgEl('text', {x: xOf(v), y: H - 6, class: 'tick', 'text-anchor': v === 0 ? 'start' : 'middle'}, svg);
+    t.textContent = moneyC(v);
+  }
+  rows.forEach((r, i) => {
+    const y = i * rowH, y0 = y + (rowH - (barH * 2 + gap)) / 2;
+    const g = svgEl('g', {class: 'row', 'aria-label': `${r.label}: ${o.na} ${money(r.a)}, ${o.nb} ${money(r.b)}`}, svg);
+    svgEl('rect', {x: 0, y, width: W, height: rowH, rx: 6, fill: 'transparent', class: 'hit'}, g);
+    const lt = svgEl('text', {x: labelW - 10, y: y + rowH / 2, class: 'lbl', 'text-anchor': 'end', 'dominant-baseline': 'central'}, g);
+    lt.textContent = truncate(r.label, labelW - 14);
+    svgEl('path', {d: hPath(labelW, y0, r.a > 0 ? Math.max(2, xOf(r.a) - labelW) : 0, barH), fill: 'var(--s1)', class: 'bar'}, g);
+    svgEl('path', {d: hPath(labelW, y0 + barH + gap, r.b > 0 ? Math.max(2, xOf(r.b) - labelW) : 0, barH), fill: 'var(--s2)', class: 'bar'}, g);
+    bindInteractive(g, r, o);
+  });
+  box.appendChild(svg);
+}
+
+/* ---------------------------------------------------------------- RENDER -- */
+function render() {
+  const years = Object.keys(state.datasets).sort();
+  $('#empty').hidden = years.length > 0;
+  $('#dash').hidden = true; $('#compare').hidden = true;
+  if (years.length) {
+    if (state.view === 'compare' && years.length < 2) state.view = null;
+    if (state.view !== 'compare' && !state.datasets[state.view]) state.view = years[years.length - 1];
+    if (state.view === 'compare') { $('#compare').hidden = false; renderCompare(years); }
+    else { $('#dash').hidden = false; renderDash(); }
+  }
+  renderTabs(years);
+  renderFooter();
+  writeHash();
+}
+
+function renderTabs(years) {
+  const nav = $('#yearTabs');
+  nav.hidden = !years.length;
+  const opts = years.map(y => [y, `PCA ${y}`]);
+  if (years.length >= 2) opts.push(['compare', 'Comparar anos']);
+  nav.innerHTML = opts.map(([k, l]) => `<button type="button" data-k="${esc(k)}" aria-pressed="${state.view === k}">${esc(l)}</button>`).join('');
+}
+
+const FILTER_DEFS = [
+  ['fSec', 'sec', 'Todas as secretarias', items => countOpts(items.flatMap(i => i.secretarias)).sort((a, b) => a.k === 'Todas as Secretarias' ? -1 : b.k === 'Todas as Secretarias' ? 1 : shortSec(a.k).localeCompare(shortSec(b.k), 'pt-BR')).map(o => ({...o, l: shortSec(o.k)}))],
+  ['fCat', 'cat', 'Todas as categorias', items => countOpts(items.map(i => i.categoria)).sort((a, b) => b.n - a.n)],
+  ['fTipo', 'tipo', 'Todos os tipos', items => countOpts(items.map(i => i.tipo)).sort((a, b) => b.n - a.n)],
+  ['fMod', 'mod', 'Todas', items => countOpts(items.map(i => i.modalidade)).sort((a, b) => b.n - a.n)],
+  ['fRen', 'ren', 'Todas', items => countOpts(items.map(i => i.renovacao)).sort((a, b) => b.n - a.n).map(o => ({...o, l: o.k === 'Sim' ? 'Com renovação' : o.k === 'Não' ? 'Sem renovação' : o.k}))],
+  ['fUnid', 'unid', 'Todas', items => countOpts(items.map(i => i.unidade)).sort((a, b) => b.n - a.n)],
+  ['fMes', 'mes', 'Todos os meses', items => {
+    const o = [];
+    for (let m = 1; m <= 12; m++) { const n = items.filter(i => i.mes === m).length; if (n) o.push({k: String(m), l: MES_LONG[m - 1], n}); }
+    const d = items.filter(i => i.conformeDemanda).length; if (d) o.push({k: 'demanda', l: 'Conforme demanda', n: d});
+    return o;
+  }],
+  ['fFaixa', 'faixa', 'Qualquer valor', items => Object.entries(FAIXAS).map(([k, [a, b, l]]) => ({k, l, n: items.filter(i => i.valor >= a && i.valor < b).length}))],
+];
+function countOpts(arr) { const m = new Map(); for (const k of arr) m.set(k, (m.get(k) || 0) + 1); return [...m].map(([k, n]) => ({k, l: k, n})); }
+function fillSelects(all) {
+  for (const [id, key, placeholder, fn] of FILTER_DEFS) {
+    const sel = $('#' + id);
+    const opts = fn(all);
+    const cur = state.filters[key];
+    sel.innerHTML = `<option value="">${esc(placeholder)}</option>` + opts.map(o => `<option value="${esc(o.k)}">${esc(o.l)} (${o.n})</option>`).join('');
+    if (cur && !opts.some(o => o.k === cur)) sel.insertAdjacentHTML('beforeend', `<option value="${esc(cur)}">${esc(cur)} (0)</option>`);
+    sel.value = cur;
+  }
+  if ($('#fQ').value !== state.filters.q) $('#fQ').value = state.filters.q;
+}
+function filterLabel(key, val) {
+  switch (key) {
+    case 'q': return ['Busca', `“${val}”`];
+    case 'sec': return ['Secretaria', shortSec(val)];
+    case 'cat': return ['Categoria', val];
+    case 'tipo': return ['Tipo', val];
+    case 'mod': return ['Modalidade', val];
+    case 'ren': return ['Renovação', val];
+    case 'unid': return ['Unidade', val];
+    case 'mes': return ['Mês', val === 'demanda' ? 'Conforme demanda' : MES_LONG[+val - 1]];
+    case 'faixa': return ['Valor', FAIXAS[val][2]];
+  }
+}
+function renderChips() {
+  const active = Object.entries(state.filters).filter(([, v]) => v);
+  const nOutros = active.filter(([k]) => k !== 'q').length;
+  $('#btnMoreFilters').textContent = (document.querySelector('.filters').classList.contains('open') ? 'Menos filtros' : 'Mais filtros') + (nOutros ? ` (${nOutros} ativo${nOutros > 1 ? 's' : ''})` : '');
+  $('#chips').innerHTML = active.map(([k, v]) => { const [a, b] = filterLabel(k, v); return `<span class="chip">${esc(a)}: <b>${esc(b)}</b><button type="button" data-clear="${k}" aria-label="Remover filtro ${esc(a)}">✕</button></span>`; }).join('')
+    + (active.length > 1 ? '<button type="button" class="linkbtn" data-clear="*">Limpar todos</button>' : '');
+}
+function setFilter(key, val) {
+  state.filters[key] = state.filters[key] === val ? '' : val;
+  state.shown = 50;
+  render();
+}
+
+function renderDash() {
+  const ds = state.datasets[state.view];
+  const all = ds.items, f = state.filters;
+  fillSelects(all);
+  renderChips();
+  const items = applyFilters(all, f);
+  const filtered = Object.values(f).some(Boolean);
+
+  // KPIs
+  const total = sum(items, i => i.valor), totalAll = sum(all, i => i.valor);
+  $('#kTotal').textContent = money(total);
+  $('#kTotalSub').textContent = filtered ? `${PCT.format(totalAll ? total / totalAll : 0)} do total do plano (${moneyC(totalAll)})` : `Plano ${ds.year} completo`;
+  $('#kItens').textContent = INT.format(items.length);
+  const comValor = items.filter(i => i.valor != null);
+  const nRec = items.length - comValor.length;
+  $('#kItensSub').textContent = comValor.length ? `Valor médio de ${moneyC(total / comValor.length)} por item` + (nRec ? ` · ${nRec} de receita` : '') : (items.length ? `${nRec} itens de receita` : 'Nenhum item');
+  const secs = new Set(items.flatMap(i => i.secretarias).filter(s => s !== 'Todas as Secretarias' && s !== 'Não informado'));
+  $('#kSec').textContent = INT.format(secs.size);
+  const comuns = items.filter(i => i.secretarias.includes('Todas as Secretarias'));
+  $('#kSecSub').textContent = comuns.length ? `+ ${comuns.length} itens de uso comum (${moneyC(sum(comuns, i => i.valor))})` : 'Sem itens de uso comum';
+  // Registro de Preços e Contrato com cor própria; demais modalidades agrupadas em "Outras"
+  const modsRaw = groupBy(items, i => i.modalidade);
+  const mods = ['Registro de Preços', 'Contrato'].map(k => modsRaw.find(m => m.key === k)).filter(Boolean);
+  const outras = modsRaw.filter(m => !['Registro de Preços', 'Contrato'].includes(m.key));
+  if (outras.length) mods.push({key: 'Outras (' + outras.map(m => m.key.toLowerCase()).join(', ') + ')', value: sum(outras, m => m.value), count: sum(outras, m => m.count)});
+  const modColors = ['var(--s1)', 'var(--s2)', 'var(--axis)'];
+  $('#kModSeg').innerHTML = mods.filter(m => m.value > 0).map((m, i) => `<i style="flex:${m.value};background:${modColors[Math.min(i, 2)]}" title="${esc(m.key)}: ${esc(money(m.value))}"></i>`).join('');
+  $('#kModLegend').innerHTML = mods.map((m, i) => `<span><i style="background:${modColors[Math.min(i, 2)]}"></i>${esc(m.key)} <b>${PCT.format(total ? m.value / total : 0)}</b> · ${m.count} itens</span>`).join('');
+  const ren = items.filter(i => i.renovacao === 'Sim');
+  $('#kRen').textContent = `${ren.length} itens com previsão de renovação (${moneyC(sum(ren, i => i.valor))})`;
+
+  // Gráficos (cada gráfico ignora o próprio filtro para continuar mostrando as alternativas)
+  const tipFor = (label, g, base) => `<strong>${esc(label)}</strong>${esc(money(g.value))}<div class="m">${g.count} ${g.count === 1 ? 'item' : 'itens'}${base ? ' · ' + PCT.format(g.value / base) + ' do valor filtrado' : ''}</div>`;
+  const exSec = applyFilters(all, without('sec'));
+  const secRows = groupBy(exSec, i => i.secretarias).sort((a, b) => b.value - a.value).map(g => ({...g, label: shortSec(g.key)}));
+  const secBase = sum(exSec, i => i.valor);
+  hbarChart($('#chSec'), secRows, {selected: f.sec, aria: 'Valor por secretaria', tip: g => tipFor(g.key, g, secBase), onSelect: g => setFilter('sec', g.key)});
+
+  const exCat = applyFilters(all, without('cat'));
+  const catBase = sum(exCat, i => i.valor);
+  const catRows = groupBy(exCat, i => i.categoria).sort((a, b) => b.value - a.value).map(g => ({...g, label: g.key}));
+  hbarChart($('#chCat'), catRows, {selected: f.cat, aria: 'Valor por categoria', tip: g => tipFor(g.key, g, catBase), onSelect: g => setFilter('cat', g.key)});
+
+  const exMes = applyFilters(all, without('mes'));
+  const mesBase = sum(exMes, i => i.valor);
+  const mesCols = MES.map((l, i) => { const its = exMes.filter(x => x.mes === i + 1); return {key: String(i + 1), label: l, full: MES_LONG[i], value: sum(its, x => x.valor), count: its.length}; });
+  columnChart($('#chMes'), mesCols, {selected: f.mes && f.mes !== 'demanda' ? f.mes : '', aria: 'Valor por mês desejado', tip: c => tipFor(c.full, c, mesBase), onSelect: c => setFilter('mes', c.key)});
+  const dem = exMes.filter(i => i.conformeDemanda);
+  const semMes = exMes.filter(i => !i.mes);
+  $('#chMesFoot').textContent = `${dem.length} de ${exMes.length} itens estão marcados como “conforme demanda”: o mês indicado é o início previsto.` + (semMes.length ? ` ${semMes.length} itens sem mês informado.` : '');
+
+  const top = [...items].sort((a, b) => (b.valor || 0) - (a.valor || 0)).slice(0, 10)
+    .map(i => ({key: i.item, label: `${i.item}. ${i.objeto}`, value: i.valor || 0, count: 1, it: i}));
+  hbarChart($('#chTop'), top, {labelFrac: 0.62, aria: 'Maiores contratações', tip: r => `<strong>${esc(r.it.objeto)}</strong>${esc(money(r.value))}<div class="m">${esc(r.it.secretarias.map(shortSec).join(', '))} · ${esc(r.it.categoria)}</div>`, onSelect: r => openDrawer(r.it)});
+
+  renderTable(items);
+}
+
+const TCOLS = [
+  ['item', 'Nº', 'n'],
+  ['objeto', 'Objeto e justificativa', ''],
+  ['sec', 'Secretaria', 'hide-sm'],
+  ['categoria', 'Categoria', 'hide-sm'],
+  ['modalidade', 'Modalidade', 'hide-sm'],
+  ['mes', 'Mês', ''],
+  ['renovacao', 'Renov.', 'hide-sm'],
+  ['valor', 'Valor', 'num'],
+];
+function sortVal(i, k) {
+  switch (k) {
+    case 'sec': return shortSec(i.secretarias[0] || '');
+    case 'mes': return i.mes || 99;
+    case 'valor': return i.valor || 0;
+    default: return i[k];
+  }
+}
+function renderTable(items) {
+  const {key, dir} = state.sort;
+  const sorted = [...items].sort((a, b) => {
+    const x = sortVal(a, key), y = sortVal(b, key);
+    const c = typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), 'pt-BR');
+    return (c || a.item - b.item) * dir;
+  });
+  $('#tHead').innerHTML = TCOLS.map(([k, l, cls]) => `<th class="${cls}" aria-sort="${key === k ? (dir > 0 ? 'ascending' : 'descending') : 'none'}"><button type="button" data-sort="${k}">${esc(l)}<span class="arr">${key === k ? (dir > 0 ? '▲' : '▼') : ''}</span></button></th>`).join('');
+  const shown = sorted.slice(0, state.shown);
+  $('#tBody').innerHTML = shown.length ? shown.map(i => `<tr data-item="${i.item}" tabindex="0">
+      <td class="n">${i.item}</td>
+      <td><div class="obj">${esc(i.objeto || '(sem descrição)')}</div><div class="just">${esc(i.justificativa)}</div></td>
+      <td class="hide-sm">${esc(i.secretarias.map(shortSec).join(', '))}</td>
+      <td class="hide-sm"><span class="pill">${esc(i.categoria)}</span></td>
+      <td class="hide-sm">${i.modalidade === 'Registro de Preços' ? 'Reg. de Preços' : esc(i.modalidade)}</td>
+      <td style="white-space:nowrap">${i.mes ? MES[i.mes - 1] : '–'}${i.conformeDemanda ? ' <span title="Conforme demanda" style="color:var(--muted)">· dem.</span>' : ''}</td>
+      <td class="hide-sm">${esc(i.renovacao)}</td>
+      <td class="num">${i.receita ? '<span class="pill" title="Outorga/leilão: gera receita, sem valor de despesa">Receita</span>' : money(i.valor)}</td></tr>`).join('')
+    : `<tr><td colspan="${TCOLS.length}" class="nodata" style="text-align:center;padding:24px">Nenhum item encontrado. <button class="linkbtn" data-clear="*">Limpar filtros</button></td></tr>`;
+  $('#tCount').textContent = `Mostrando ${INT.format(shown.length)} de ${INT.format(items.length)} itens · ${money(sum(items, i => i.valor))}`;
+  const rest = items.length - shown.length;
+  $('#tMore').innerHTML = rest > 0 ? `<button class="btn" data-more="50">Mostrar mais 50</button><button class="btn" data-more="all">Mostrar todos (${INT.format(items.length)})</button>` : '';
+  $('#tMore').hidden = rest <= 0;
+}
+
+/* --------------------------------------------------------------- DRAWER -- */
+let lastFocus = null;
+function openDrawer(i) {
+  const ds = state.datasets[state.view];
+  lastFocus = document.activeElement;
+  $('#dKicker').textContent = `PCA ${ds.year} · Item ${i.item}`;
+  $('#dTitle').textContent = i.objeto || '(sem descrição)';
+  const row = (k, v) => v ? `<dt>${esc(k)}</dt><dd>${v}</dd>` : '';
+  $('#dBody').innerHTML = `
+    <div class="money">${i.receita ? 'Receita' : money(i.valor)}</div>
+    ${i.receita ? '<p style="margin:4px 0 0;color:var(--text-2);font-size:12.5px">Item que gera receita para o Município (outorga, permissão de uso ou leilão). Não há valor de despesa.</p>' : ''}
+    <dl class="dl">
+      ${row('Secretaria(s)', esc(i.secretarias.map(shortSec).join(', ')))}
+      ${row('Requisitante no PDF', esc(i.requisitante))}
+      ${row('Categoria', esc(i.categoria))}
+      ${row('Tipo do item', esc(i.tipo))}
+      ${row('Modalidade', esc(i.modalidade))}
+      ${row('Unidade', esc(i.unidade))}
+      ${row('Data desejada', esc(i.dataTexto || '–'))}
+      ${row('Renovação', esc(i.renovacao))}
+    </dl>
+    <h3 style="font-size:13px;margin:0 0 8px;color:var(--text-2)">Justificativa</h3>
+    <div class="just-full">${esc(i.justificativa || 'Não informada.')}</div>
+    <p class="src">Fonte: ${esc(ds.fileName || 'PCA ' + ds.year)}${i.page ? `, página ${i.page}` : ''}.${ds.verifyUrl ? ` <a href="${esc(ds.verifyUrl)}" target="_blank" rel="noopener">Verificar autenticidade do documento</a>` : ''}</p>`;
+  $('#drawer').classList.add('open'); $('#scrim').classList.add('open');
+  $('#drawer').setAttribute('aria-hidden', 'false');
+  $('#dClose').focus();
+}
+function closeDrawer() {
+  $('#drawer').classList.remove('open'); $('#scrim').classList.remove('open');
+  $('#drawer').setAttribute('aria-hidden', 'true');
+  if (lastFocus) lastFocus.focus();
+}
+
+/* -------------------------------------------------------------- COMPARE -- */
+const STOP = new Set('para com dos das que por uma uns umas aos nas nos sem sob sua seu de da do e a o em os as'.split(' '));
+const tokens = s => new Set(norm(s).split(/[^a-z0-9]+/).filter(w => w.length >= 3 && !STOP.has(w)));
+function jaccard(a, b) { let n = 0; for (const x of a) if (b.has(x)) n++; return n / (a.size + b.size - n || 1); }
+
+function renderCompare(years) {
+  if (!years.includes(state.cmp.a) || !years.includes(state.cmp.b) || state.cmp.a === state.cmp.b) {
+    state.cmp.b = years[years.length - 1]; state.cmp.a = years[years.length - 2];
+  }
+  const {a: ya, b: yb} = state.cmp;
+  for (const [id, cur] of [['#cA', ya], ['#cB', yb]]) { $(id).innerHTML = years.map(y => `<option value="${esc(y)}">PCA ${esc(y)}</option>`).join(''); $(id).value = cur; }
+  const A = state.datasets[ya].items, B = state.datasets[yb].items;
+  const tA = sum(A, i => i.valor), tB = sum(B, i => i.valor);
+  const d = (x, y) => { const diff = y - x; const p = x ? diff / x : null; return `${diff >= 0 ? '▲' : '▼'} ${diff >= 0 ? '+' : '−'}${moneyC(Math.abs(diff))}${p != null ? ` (${diff >= 0 ? '+' : '−'}${PCT.format(Math.abs(p))})` : ''}`; };
+  const dn = (x, y) => { const diff = y - x; return `${diff >= 0 ? '▲ +' : '▼ −'}${Math.abs(diff)} itens`; };
+  $('#cKpis').innerHTML = `
+    <div class="card kpi"><div class="lbl">Total PCA ${esc(ya)}</div><div class="val">${moneyC(tA)}</div><div class="sub">${INT.format(A.length)} itens</div></div>
+    <div class="card kpi"><div class="lbl">Total PCA ${esc(yb)}</div><div class="val">${moneyC(tB)}</div><div class="sub">${INT.format(B.length)} itens</div></div>
+    <div class="card kpi"><div class="lbl">Variação do valor</div><div class="val">${tB >= tA ? '+' : '−'}${moneyC(Math.abs(tB - tA))}</div><div class="delta">${d(tA, tB)}</div></div>
+    <div class="card kpi"><div class="lbl">Variação no nº de itens</div><div class="val">${B.length - A.length >= 0 ? '+' : '−'}${Math.abs(B.length - A.length)}</div><div class="delta">${dn(A.length, B.length)}</div></div>`;
+  const leg = `<span><i style="background:var(--s1)"></i>PCA ${esc(ya)}</span><span><i style="background:var(--s2)"></i>PCA ${esc(yb)}</span>`;
+  $('#cLegend1').innerHTML = leg; $('#cLegend2').innerHTML = leg;
+
+  const merge = (fn) => {
+    const ga = new Map(groupBy(A, fn).map(g => [g.key, g])), gb = new Map(groupBy(B, fn).map(g => [g.key, g]));
+    return [...new Set([...ga.keys(), ...gb.keys()])].map(k => ({key: k, a: ga.get(k)?.value || 0, b: gb.get(k)?.value || 0, ca: ga.get(k)?.count || 0, cb: gb.get(k)?.count || 0}));
+  };
+  const tipG = r => `<strong>${esc(r.key)}</strong><div>PCA ${esc(ya)}: ${esc(money(r.a))} <span class="m">(${r.ca} itens)</span></div><div>PCA ${esc(yb)}: ${esc(money(r.b))} <span class="m">(${r.cb} itens)</span></div>`;
+  const secs = merge(i => i.secretarias).sort((x, y) => Math.max(y.a, y.b) - Math.max(x.a, x.b)).map(r => ({...r, label: shortSec(r.key)}));
+  groupedChart($('#cChSec'), secs, {na: ya, nb: yb, aria: 'Valor por secretaria nos dois anos', tip: r => tipG({...r, key: shortSec(r.key)})});
+  const cats = merge(i => i.categoria).sort((x, y) => Math.max(y.a, y.b) - Math.max(x.a, x.b)).map(r => ({...r, label: r.key}));
+  groupedChart($('#cChCat'), cats, {na: ya, nb: yb, aria: 'Valor por categoria nos dois anos', tip: tipG});
+
+  const pct = (a, b) => a ? `${b >= a ? '+' : '−'}${PCT.format(Math.abs(b - a) / a)}` : (b ? 'novo' : '–');
+  $('#cTabSec').innerHTML = `<thead><tr><th>Secretaria</th><th class="num">${esc(ya)}</th><th class="num">${esc(yb)}</th><th class="num">Diferença</th><th class="num">%</th></tr></thead><tbody>`
+    + [...secs].sort((x, y) => Math.abs(y.b - y.a) - Math.abs(x.b - x.a)).map(r => `<tr><td>${esc(r.label)}</td><td class="num">${moneyC(r.a)}</td><td class="num">${moneyC(r.b)}</td><td class="num">${r.b >= r.a ? '▲ +' : '▼ −'}${moneyC(Math.abs(r.b - r.a))}</td><td class="num">${pct(r.a, r.b)}</td></tr>`).join('')
+    + `</tbody>`;
+
+  // Recorrência por similaridade do objeto
+  const tA2 = A.map(i => ({i, t: tokens(i.objeto)})), used = new Set();
+  const novos = [], recorrentes = [];
+  for (const b of B) {
+    const tb = tokens(b.objeto); let best = null, bs = 0;
+    for (const a of tA2) { if (used.has(a.i)) continue; const s = jaccard(tb, a.t); if (s > bs) { bs = s; best = a; } }
+    if (best && bs >= 0.6) { used.add(best.i); recorrentes.push({b, a: best.i}); } else novos.push(b);
+  }
+  const saiu = A.filter(i => !used.has(i));
+  const topNovos = novos.sort((x, y) => (y.valor || 0) - (x.valor || 0)).slice(0, 8);
+  $('#cRec').innerHTML = `
+    <div class="legend" style="gap:8px 18px;margin-bottom:12px">
+      <span><b>${recorrentes.length}</b>&nbsp;itens recorrentes</span>
+      <span><b>${novos.length}</b>&nbsp;novos em ${esc(yb)} (${moneyC(sum(novos, i => i.valor))})</span>
+      <span><b>${saiu.length}</b>&nbsp;de ${esc(ya)} sem correspondente</span>
+    </div>
+    <div class="tscroll"><table class="cmp-table"><thead><tr><th>Maiores itens novos em ${esc(yb)}</th><th class="num">Valor</th></tr></thead><tbody>
+    ${topNovos.map(i => `<tr><td>${esc(i.objeto)}<div class="just" style="color:var(--text-2);font-size:12px">${esc(i.secretarias.map(shortSec).join(', '))}</div></td><td class="num">${moneyC(i.valor)}</td></tr>`).join('') || '<tr><td colspan="2" class="nodata">Nenhum item novo.</td></tr>'}
+    </tbody></table></div>
+    <p class="foot" style="font-size:12px;color:var(--muted);margin:8px 0 0">A correspondência é automática, pela semelhança das palavras do objeto. Serve como indicativo.</p>`;
+}
+
+/* --------------------------------------------------------------- FOOTER -- */
+function renderFooter() {
+  const ds = state.view && state.view !== 'compare' ? state.datasets[state.view] : null;
+  const parts = [];
+  if (ds) {
+    parts.push(`<span>Fonte: ${esc(ds.fileName || 'PCA ' + ds.year)}</span>`);
+    if (ds.importedAt) parts.push(`<span>Importado em ${new Date(ds.importedAt).toLocaleString('pt-BR')}</span>`);
+    if (ds.verifyUrl) parts.push(`<a href="${esc(ds.verifyUrl)}" target="_blank" rel="noopener">Verificar autenticidade do documento (1Doc)</a>`);
+  }
+  parts.push('<span>Plano de Contratações Anual, conforme a Lei nº 14.133/2021, art. 12, VII.</span>');
+  $('#footer').innerHTML = parts.join('');
+}
+
+/* --------------------------------------------------------------- NOTICE -- */
+function notify(kind, msg, list = []) {
+  const n = $('#notice');
+  const ico = {ok: '✓', warn: '!', err: '✕'}[kind] || 'i';
+  n.className = 'notice ' + kind;
+  n.innerHTML = `<span class="ico" aria-hidden="true">${ico}</span><div class="body"><div>${esc(msg)}</div>${list.length ? `<ul>${list.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}</div><button class="x" aria-label="Fechar aviso">×</button>`;
+  n.hidden = false;
+  n.querySelector('.x').onclick = () => n.hidden = true;
+}
+function notifyMany(notes) {
+  if (notes.length === 1) return notify(...notes[0]);
+  const kind = notes.some(n => n[0] === 'err') ? 'err' : notes.some(n => n[0] === 'warn') ? 'warn' : 'ok';
+  const n = $('#notice');
+  n.className = 'notice ' + kind;
+  n.innerHTML = `<span class="ico" aria-hidden="true">${{ok: '✓', warn: '!', err: '✕'}[kind]}</span><div class="body">${notes.map(([k, msg, list]) =>
+    `<div style="margin-bottom:6px"><b>${{ok: '✓', warn: '!', err: '✕'}[k]}</b> ${esc(msg)}${list.length ? `<ul>${list.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}</div>`).join('')}</div><button class="x" aria-label="Fechar aviso">×</button>`;
+  n.hidden = false;
+  n.querySelector('.x').onclick = () => n.hidden = true;
+}
+function showProgress(msg, p) {
+  const n = $('#notice');
+  n.className = 'notice';
+  n.innerHTML = `<span class="ico" aria-hidden="true">…</span><div class="body"><div>${esc(msg)}</div><div class="progress"><i style="width:${Math.round(p * 100)}%"></i></div></div>`;
+  n.hidden = false;
+}
+
+/* ---------------------------------------------------------------- HASH -- */
+function writeHash() {
+  const p = new URLSearchParams();
+  if (state.view) p.set('ano', state.view);
+  if (state.view !== 'compare') for (const [k, v] of Object.entries(state.filters)) if (v) p.set(k, v);
+  const h = p.toString();
+  if (location.hash.slice(1) !== h) history.replaceState(null, '', h ? '#' + h : location.pathname + location.search);
+}
+function readHash() {
+  const p = new URLSearchParams(location.hash.slice(1));
+  if (p.get('ano')) state.view = p.get('ano');
+  for (const k of Object.keys(state.filters)) if (p.get(k)) state.filters[k] = p.get(k);
+}
+
+/* ---------------------------------------------------------------- EXPORT -- */
+function download(name, content, type) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([content], {type}));
+  a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+function exportCsv() {
+  if (state.view === 'compare' || !state.datasets[state.view]) { notify('warn', 'Abra um ano do PCA para exportar os itens.'); return; }
+  const ds = state.datasets[state.view];
+  const items = applyFilters(ds.items, state.filters);
+  const head = ['Item', 'Modalidade', 'Categoria', 'Tipo', 'Objeto', 'Justificativa', 'Unidade', 'Requisitante (PDF)', 'Secretarias', 'Valor (R$)', 'Mês desejado', 'Data desejada (PDF)', 'Conforme demanda', 'Renovação', 'Página'];
+  const q = v => { const s = String(v ?? ''); return /[";\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const lines = [head.join(';')].concat(items.map(i => [i.item, i.modalidade, i.categoria, i.tipo, i.objeto, i.justificativa, i.unidade, i.requisitante, i.secretarias.map(shortSec).join(', '),
+    i.valor != null ? i.valor.toFixed(2).replace('.', ',') : '', i.mes ? MES_LONG[i.mes - 1] : '', i.dataTexto, i.conformeDemanda ? 'Sim' : 'Não', i.renovacao, i.page].map(q).join(';')));
+  download(`PCA-${ds.year}${Object.values(state.filters).some(Boolean) ? '-filtrado' : ''}.csv`, '﻿' + lines.join('\r\n'), 'text/csv;charset=utf-8');
+}
+function exportJson() {
+  const clean = {};
+  for (const [y, ds] of Object.entries(state.datasets)) { const {source, ...rest} = ds; clean[y] = {...rest, items: ds.items.map(({_s, ...r}) => r)}; }
+  download('pca.json', JSON.stringify({geradoEm: new Date().toISOString(), datasets: clean}, null, 1), 'application/json');
+  notify('ok', 'Base exportada como pca.json.', document.body.classList.contains('public') ? [] : ['Para publicar: coloque este arquivo na pasta "dados" ao lado do index.html (substituindo o anterior). O painel carrega os dados automaticamente para todos os visitantes.']);
+}
+
+/* ---------------------------------------------------------------- EVENTS -- */
+const fileInput = $('#fileInput');
+$('#btnImport').onclick = () => fileInput.click();
+$('#dropzone').onclick = () => fileInput.click();
+$('#dropzone').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInput.click(); } };
+fileInput.onchange = () => { const files = [...fileInput.files]; fileInput.value = ''; if (files.length) importFiles(files); };
+let dragDepth = 0;
+addEventListener('dragenter', e => { if ([...(e.dataTransfer?.types || [])].includes('Files')) { e.preventDefault(); dragDepth++; $('#dropveil').classList.add('show'); } });
+addEventListener('dragleave', () => { if (--dragDepth <= 0) { dragDepth = 0; $('#dropveil').classList.remove('show'); } });
+addEventListener('dragover', e => e.preventDefault());
+addEventListener('drop', e => { e.preventDefault(); dragDepth = 0; $('#dropveil').classList.remove('show'); const files = [...(e.dataTransfer?.files || [])]; if (files.length) importFiles(files); });
+
+$('#yearTabs').onclick = e => { const b = e.target.closest('button[data-k]'); if (!b) return; state.view = b.dataset.k; state.shown = 50; render(); };
+for (const [id, key] of FILTER_DEFS.map(d => [d[0], d[1]])) $('#' + id).onchange = e => { state.filters[key] = e.target.value; state.shown = 50; render(); };
+let qTimer;
+$('#fQ').oninput = e => { clearTimeout(qTimer); qTimer = setTimeout(() => { state.filters.q = e.target.value.trim(); state.shown = 50; render(); }, 180); };
+$('#btnMoreFilters').onclick = () => {
+  const open = document.querySelector('.filters').classList.toggle('open');
+  $('#btnMoreFilters').setAttribute('aria-expanded', String(open));
+  renderChips();
+};
+$('#btnClear').onclick =() => { state.filters = emptyFilters(); $('#fQ').value = ''; render(); };
+document.addEventListener('click', e => {
+  const c = e.target.closest('[data-clear]');
+  if (c) { if (c.dataset.clear === '*') { state.filters = emptyFilters(); $('#fQ').value = ''; } else { state.filters[c.dataset.clear] = ''; if (c.dataset.clear === 'q') $('#fQ').value = ''; } render(); return; }
+  const s = e.target.closest('[data-sort]');
+  if (s) { const k = s.dataset.sort; state.sort = state.sort.key === k ? {key: k, dir: -state.sort.dir} : {key: k, dir: k === 'valor' ? -1 : 1}; render(); return; }
+  const m = e.target.closest('[data-more]');
+  if (m) { state.shown = m.dataset.more === 'all' ? Infinity : state.shown + 50; render(); return; }
+  const tr = e.target.closest('tr[data-item]');
+  if (tr) { const ds = state.datasets[state.view]; const it = ds.items.find(i => i.item === +tr.dataset.item); if (it) openDrawer(it); }
+});
+$('#tBody').addEventListener('keydown', e => { if (e.key === 'Enter') { const tr = e.target.closest('tr[data-item]'); if (tr) tr.click(); } });
+$('#dClose').onclick = closeDrawer;
+$('#scrim').onclick = closeDrawer;
+addEventListener('keydown', e => { if (e.key === 'Escape') { if ($('#drawer').classList.contains('open')) closeDrawer(); $('#moreMenu').hidden = true; } });
+$('#cA').onchange = e => { state.cmp.a = e.target.value; render(); };
+$('#cB').onchange = e => { state.cmp.b = e.target.value; render(); };
+$('#btnCsv').onclick = exportCsv;
+$('#btnMore').onclick = e => { e.stopPropagation(); const m = $('#moreMenu'); m.hidden = !m.hidden; $('#btnMore').setAttribute('aria-expanded', String(!m.hidden)); };
+document.addEventListener('click', e => { if (!e.target.closest('.menu')) $('#moreMenu').hidden = true; });
+$('#moreMenu').onclick = async e => {
+  const act = e.target.closest('button')?.dataset.act; if (!act) return;
+  $('#moreMenu').hidden = true;
+  if (act === 'json') exportJson();
+  if (act === 'import') fileInput.click();
+  if (act === 'print') print();
+  if (act === 'share') { try { await navigator.clipboard.writeText(location.href); notify('ok', 'Link da consulta copiado.', ['Quem abrir o link verá os mesmos filtros (desde que tenha os mesmos dados carregados).']); } catch { notify('warn', 'Não foi possível copiar. Copie o endereço da barra do navegador.'); } }
+  if (act === 'remove' && state.view && state.view !== 'compare') {
+    if (confirm(`Remover o PCA ${state.view} deste navegador?`)) { delete state.datasets[state.view]; state.view = null; saveLocal(); render(); }
+  }
+  if (act === 'clear') { if (confirm('Apagar todos os planos importados neste navegador?')) { state.datasets = {}; state.view = null; localStorage.removeItem(STORE_KEY); render(); } }
+};
+// tema: incorporado num site (embed) começa claro, ou no tema pedido em ?tema=escuro
+const savedTheme = EMBED ? (PARAMS.get('tema') === 'escuro' ? 'dark' : 'light') : localStorage.getItem('pca-theme');
+if (savedTheme) document.documentElement.dataset.theme = savedTheme;
+$('#btnTheme').onclick = () => {
+  const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  document.documentElement.dataset.theme = dark ? 'light' : 'dark';
+  if (!EMBED) localStorage.setItem('pca-theme', document.documentElement.dataset.theme);
+};
+let rT; let lastW = innerWidth;
+addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(() => { if (Math.abs(innerWidth - lastW) > 4) { lastW = innerWidth; render(); } }, 150); });
+addEventListener('hashchange', () => { state.filters = emptyFilters(); readHash(); render(); });
+
+/* ----------------------------------------------------------------- INIT -- */
+async function init() {
+  document.title = CONFIG.tituloAba;
+  $('#brandKicker').textContent = CONFIG.orgao + ' · Transparência';
+  $('#brandTitle').textContent = CONFIG.titulo;
+  if (EMBED) document.body.classList.add('embed');
+  let publicado = false;
+  if (location.protocol.startsWith('http')) {
+    try {
+      const r = await fetch(PUBLISHED_JSON, {cache: 'no-cache'});
+      if (r.ok) { const data = await r.json(); for (const ds of Object.values(data.datasets || {})) { addDataset({...ds, source: 'publicado'}); publicado = true; } }
+    } catch {}
+  }
+  // Com dados publicados, o visitante vê o painel de consulta; a importação fica no menu "⋯"
+  if (publicado && !ADMIN) {
+    document.body.classList.add('public');
+    $('#menuImport').hidden = false;
+    $('#menuJson').textContent = 'Baixar a base de dados completa (JSON)';
+  }
+  document.body.classList.remove('booting');
+  for (const ds of Object.values(loadLocal())) addDataset(ds);
+  readHash();
+  render();
+}
+init();
+
+// Para testes automatizados / integração
+window.__pca = {state, parseLayout, extractPages, loadPdfjs,importPdfBuffer: async (buf, name) => { const k = await importPdfBuffer(buf, name); state.view = k; saveLocal(); render(); return state.datasets[k].report; }, render};
+</script>
+</body>
+</html>
